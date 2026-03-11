@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KNP • FORENSICS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f1117;--sidebar:#13151c;--surface:#1a1d27;--surface2:#1e2130;--surface3:#252837;
+  --border:#2a2d3e;--border2:#353848;
+  --blue:#4a7fff;--blue2:#3b6fe0;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--cyan:#06b6d4;--purple:#a855f7;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;--font:'Inter',sans-serif;
+}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;display:flex;flex-direction:column}
+.topbar{height:48px;background:var(--sidebar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;flex-shrink:0;z-index:50}
+.tb-brand{display:flex;align-items:center;gap:8px;padding-right:20px;border-right:1px solid var(--border);margin-right:20px}
+.tb-brand-icon{width:28px;height:28px;background:var(--blue);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tb-brand-name{font-size:14px;font-weight:700;color:var(--text);letter-spacing:.5px}
+.tb-brand-name span{color:var(--text2);font-weight:400}
+.tb-case{font-size:12px;color:var(--text2)}
+.tb-case strong{color:var(--blue);font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.tb-online{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.tb-time{font-size:12px;color:var(--text2);font-weight:500;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.tb-user{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--text);cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .15s}
+.tb-user:hover{background:var(--surface3)}
+.tb-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0}
+.app-body{display:flex;flex:1;overflow:hidden}
+.sidebar{width:220px;flex-shrink:0;background:var(--sidebar);border-right:1px solid var(--border);overflow-y:auto;padding:16px 0 20px;display:flex;flex-direction:column;gap:20px}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.sb-section-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;padding:0 16px;margin-bottom:4px}
+.sb-nav{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;transition:all .15s;font-size:13px;font-weight:500;color:var(--text2)}
+.nav-item:hover{background:var(--surface3);color:var(--text)}
+.nav-item.active{background:rgba(74,127,255,.15);color:var(--blue)}
+.ni-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--surface3);flex-shrink:0}
+.nav-item.active .ni-icon{background:rgba(74,127,255,.2)}
+.ni-badge{margin-left:auto;background:var(--surface3);color:var(--text2);font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px;min-width:22px;text-align:center}
+.nav-item.active .ni-badge{background:rgba(74,127,255,.25);color:var(--blue)}
+.ni-badge.red{background:rgba(239,68,68,.15);color:var(--red)}
+.ni-badge.amber{background:rgba(245,158,11,.15);color:var(--amber)}
+.sb-stats{padding:0 12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 10px 8px;text-align:center;cursor:pointer;transition:border-color .15s}
+.stat-card:hover{border-color:var(--border2)}
+.stat-val{font-size:22px;font-weight:700;display:block;line-height:1;margin-bottom:2px}
+.stat-card:nth-child(1) .stat-val{color:var(--text)}
+.stat-card:nth-child(2) .stat-val{color:var(--blue)}
+.stat-card:nth-child(3) .stat-val{color:var(--green)}
+.stat-card:nth-child(4) .stat-val{color:var(--red)}
+.stat-label{font-size:11px;color:var(--text3)}
+.sb-activity{padding:0 12px}
+.activity-chart{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.chart-bars{display:flex;align-items:flex-end;gap:3px;height:50px;margin-bottom:4px}
+.chart-bar{flex:1;background:var(--blue2);border-radius:2px 2px 0 0;opacity:.35;min-height:3px}
+.chart-bar.active{opacity:1;background:var(--blue)}
+.chart-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--text3)}
+.sb-tools{padding:0 8px}
+.tool-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;transition:background .15s;color:var(--text2);font-size:12px;font-weight:500}
+.tool-item:hover{background:var(--surface3);color:var(--text)}
+.tool-icon{width:28px;height:28px;border-radius:6px;background:rgba(245,158,11,.15);display:flex;align-items:center;justify-content:center;font-size:14px}
+.main{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:20px}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+.main-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mh-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:3px}
+.mh-sub{font-size:12px;color:var(--text3)}
+.mh-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;font-family:var(--font)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-outline:hover{border-color:var(--text3);color:var(--text);background:var(--surface3)}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue2)}
+.btn-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+.btn-danger:hover{background:rgba(239,68,68,.25)}
+.btn-success{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--green)}
+.btn-success:hover{background:rgba(34,197,94,.25)}
+.btn-amber{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);color:var(--amber)}
+.btn-amber:hover{background:rgba(245,158,11,.25)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-xs{padding:4px 8px;font-size:11px}
+.filter-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;flex:1;max-width:300px;transition:border-color .2s}
+.search-box:focus-within{border-color:var(--blue)}
+.search-box svg{width:14px;height:14px;fill:var(--text3);flex-shrink:0}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;width:100%}
+.search-box input::placeholder{color:var(--text3)}
+.filter-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftab{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text2);transition:all .15s;user-select:none}
+.ftab:hover{border-color:var(--border2);color:var(--text)}
+.ftab.active-all{background:rgba(74,127,255,.15);border-color:rgba(74,127,255,.4);color:var(--blue)}
+.ftab.active-act{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.4);color:var(--cyan)}
+.ftab.active-wacht{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.4);color:var(--amber)}
+.ftab.active-done{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.4);color:var(--green)}
+.ftab.active-block{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.4);color:var(--red)}
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.device-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.device-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:12px 12px 0 0}
+.device-card.s-voltooid::before{background:var(--green)}
+.device-card.s-bezig::before{background:var(--blue)}
+.device-card.s-wachtend::before{background:var(--amber)}
+.device-card.s-geblokkeerd::before{background:var(--red)}
+.device-card:hover{border-color:var(--border2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.device-card.selected{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue),0 8px 24px rgba(74,127,255,.15)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.card-icon{width:40px;height:40px;border-radius:10px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:20px;position:relative}
+.alert-dot{position:absolute;top:-3px;right:-3px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;font-size:7px;color:#fff;font-weight:700}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid}
+.sp-voltooid{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);color:var(--green)}
+.sp-bezig{background:rgba(74,127,255,.12);border-color:rgba(74,127,255,.3);color:var(--blue)}
+.sp-wachtend{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.3);color:var(--amber)}
+.sp-geblokkeerd{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:var(--red)}
+.sp-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.sp-bezig .sp-dot{animation:pulse 1.5s ease infinite}
+.card-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:2px}
+.card-id{font-size:11px;color:var(--text3);margin-bottom:12px;font-family:'Courier New',monospace}
+.cprogress-label{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+.cprogress-label span:last-child{color:var(--text2);font-size:12px;letter-spacing:0}
+.progress-track{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-bottom:14px}
+.progress-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.pf-voltooid{background:var(--green);box-shadow:0 0 6px rgba(34,197,94,.4)}
+.pf-bezig{background:var(--blue)}
+.pf-wachtend{background:var(--amber)}
+.pf-geblokkeerd{background:var(--red)}
+.card-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}
+.meta-key{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.8px;text-transform:uppercase;display:block;margin-bottom:2px}
+.meta-val{font-size:12px;color:var(--text2);font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-panel{width:280px;flex-shrink:0;background:var(--sidebar);border-left:1px solid var(--border);overflow-y:auto;display:flex;flex-direction:column}
+.detail-panel::-webkit-scrollbar{width:4px}
+.detail-panel::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.dp-header{padding:18px 16px 14px;border-bottom:1px solid var(--border);font-size:14px;font-weight:700;color:var(--text);flex-shrink:0}
+.dp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+.dp-empty-icon{font-size:48px;opacity:.25}
+.dp-empty-text{font-size:12px;color:var(--text3);line-height:1.5}
+.dp-content{padding:16px;display:flex;flex-direction:column;gap:14px}
+.dp-device-header{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.dp-icon{width:48px;height:48px;border-radius:12px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.dp-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px}
+.dp-id{font-size:10px;color:var(--text3);font-family:'Courier New',monospace;margin-bottom:6px}
+.dp-section{display:flex;flex-direction:column;gap:8px}
+.dp-section-title{font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.2px;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.dp-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;align-items:flex-start}
+.dp-row-key{color:var(--text3);flex-shrink:0}
+.dp-row-val{color:var(--text2);font-weight:500;text-align:right;word-break:break-word}
+.dp-progress{margin-top:4px}
+.dp-prog-header{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:5px}
+.dp-prog-header span:last-child{color:var(--text2);font-weight:600}
+.dp-actions{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.dp-btn{padding:9px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;text-align:center;font-family:var(--font)}
+.dp-btn-primary{background:var(--blue);color:#fff}
+.dp-btn-primary:hover{background:var(--blue2)}
+.dp-btn-secondary{background:var(--surface3);color:var(--text2);border:1px solid var(--border)}
+.dp-btn-secondary:hover{background:var(--surface2);color:var(--text)}
+.dp-btn-danger{background:rgba(239,68,68,.15);color:var(--red);border:1px solid rgba(239,68,68,.3)}
+.dp-btn-danger:hover{background:rgba(239,68,68,.25)}
+.dp-timeline{display:flex;flex-direction:column;padding-left:12px;border-left:2px solid var(--border2)}
+.tl-item{position:relative;padding:0 0 10px 12px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:'';position:absolute;left:-5px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--blue);border:2px solid var(--sidebar)}
+.tl-time{font-size:10px;color:var(--text3)}
+.tl-event{font-size:11px;color:var(--text2);margin-top:1px;line-height:1.4}
+.page-view{display:none}
+.page-view.active{display:flex;flex-direction:column;gap:20px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(34,197,94,.12);color:var(--green)}
+.badge-red{background:rgba(239,68,68,.12);color:var(--red)}
+.badge-amber{background:rgba(245,158,11,.12);color:var(--amber)}
+.badge-blue{background:rgba(74,127,255,.12);color:var(--blue)}
+.badge-purple{background:rgba(168,85,247,.12);color:var(--purple)}
+.badge-gray{background:var(--surface3);color:var(--text3)}
+.cards-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:0}
+.info-card h3{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.info-card p{font-size:12px;color:var(--text3);line-height:1.5}
+.card-footer-row{margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.enc-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;gap:14px;align-items:flex-start}
+.enc-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:rgba(239,68,68,.12)}
+.enc-body{flex:1}
+.enc-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.enc-sub{font-size:12px;color:var(--text3);margin-bottom:8px}
+.enc-actions{display:flex;gap:8px;flex-wrap:wrap}
+.report-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s}
+.report-card:hover{border-color:var(--border2);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.ev-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.ev-icon{width:36px;height:36px;border-radius:8px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.suspect-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all .2s}
+.suspect-card:hover{border-color:var(--border2);transform:translateY(-1px)}
+.suspect-avatar{width:48px;height:48px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.kv-row{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px solid rgba(42,45,62,.5)}
+.kv-row:last-child{border-bottom:none}
+.kv-key{color:var(--text3)}
+.kv-val{color:var(--text2);font-weight:500}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(3px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:24px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.modal-title{font-size:16px;font-weight:700;color:var(--text)}
+.modal-close{background:var(--surface3);border:none;color:var(--text2);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.modal-close:hover{background:var(--border2);color:var(--text)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-col{display:flex;flex-direction:column;gap:5px}
+.form-col.full{grid-column:1/-1}
+.form-label{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px}
+.form-input,.form-select,.form-textarea{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border-color .2s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(74,127,255,.15)}
+.form-select option{background:var(--surface2)}
+.form-textarea{resize:vertical;min-height:70px}
+.modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.confirm-box{background:var(--surface);border:1px solid var(--border2);border-radius:14px;padding:28px;width:380px;max-width:95vw;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center}
+.confirm-icon{font-size:40px;margin-bottom:12px}
+.confirm-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:8px}
+.confirm-text{font-size:13px;color:var(--text3);line-height:1.5;margin-bottom:20px}
+.confirm-actions{display:flex;gap:10px;justify-content:center}
+.toast{position:fixed;bottom:20px;right:20px;z-index:500;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:13px;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,.4);display:flex;align-items:center;gap:10px;transform:translateY(16px);opacity:0;transition:all .3s ease;max-width:360px;border-left:3px solid var(--blue)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.warn{border-left-color:var(--amber)}
+.toast.error{border-left-color:var(--red)}
+.toast.success{border-left-color:var(--green)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-brand-icon">🔍</div>
+    <div class="tb-brand-name">KNP <span>•</span> FORENSICS</div>
+  </div>
+  <div class="tb-case">ZAAK <strong>2026-NL-0847</strong> · OPERATIE SILHOUETTE</div>
+  <div class="tb-right">
+    <div class="tb-online"><div class="online-dot"></div>SYSTEEM ONLINE</div>
+    <div class="tb-time" id="clock">--:--:--</div>
+    <div class="tb-user" onclick="openProfileModal()">
+      <div class="tb-avatar">RK</div>R. Koopman
+    </div>
+  </div>
+</div>
+
+<div class="app-body">
+<div class="sidebar">
+  <div>
+    <div class="sb-section-label">Navigatie</div>
+    <div class="sb-nav">
+      <div class="nav-item active" data-page="apparaten" onclick="navTo('apparaten',this)">
+        <div class="ni-icon">📱</div>Apparaten<span class="ni-badge" id="nav-count">12</span>
+      </div>
+      <div class="nav-item" data-page="zaken" onclick="navTo('zaken',this)">
+        <div class="ni-icon">📁</div>Zaken<span class="ni-badge">4</span>
+      </div>
+      <div class="nav-item" data-page="versleuteling" onclick="navTo('versleuteling',this)">
+        <div class="ni-icon">🔒</div>Versleuteling<span class="ni-badge red" id="enc-badge">2</span>
+      </div>
+      <div class="nav-item" data-page="rapporten" onclick="navTo('rapporten',this)">
+        <div class="ni-icon">📊</div>Rapporten
+      </div>
+      <div class="nav-item" data-page="bewijs" onclick="navTo('bewijs',this)">
+        <div class="ni-icon">🗂️</div>Bewijsarchief
+      </div>
+      <div class="nav-item" data-page="verdachten" onclick="navTo('verdachten',this)">
+        <div class="ni-icon">👤</div>Verdachten<span class="ni-badge amber">7</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="sb-section-label">Overzicht</div>
+    <div class="sb-stats">
+      <div class="stat-card" onclick="navToFilter('all')" title="Alle apparaten">
+        <span class="stat-val" id="st-total">12</span><span class="stat-label">Totaal</span>
+      </div>
+      <div class="stat-card" onclick="navToFilter('bezig')" title="Actieve extracties">
+        <span class="stat-val" id="st-actief">3</span><span class="stat-label">Actief</span>
+      </div>
+      <div class="stat-card" onclick="navToFilter('voltooid')" title="Voltooid">
+        <span class="stat-val" id="st-voltooid">5</span><span class="stat-label">Voltooid</span>
+      </div>
+      <div class="stat-card" onclick="navToFilter('geblokkeerd')" title="Geblokkeerd">
+        <span class="stat-val" id="st-geblokkeerd">2</span><span class="stat-label">Geblokkeerd</span>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="sb-section-label">Activiteit vandaag</div>
+    <div class="sb-activity">
+      <div class="activity-chart">
+        <div class="chart-bars" id="chartBars"></div>
+        <div class="chart-labels"><span>00:00</span><span>Nu</span></div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="sb-section-label">Tools</div>
+    <div class="sb-tools">
+      <div class="tool-item" onclick="openToolModal('Cellebrite UFED','🔓','Mobiele extractietool voor iOS en Android. Versie 4.3.1. Licentie geldig t/m 01-09-2026.')">
+        <div class="tool-icon">🔓</div>Cellebrite UFED
+      </div>
+      <div class="tool-item" onclick="openToolModal('FTK Imager','💻','Forensische imaging tool. Versie 4.7.1. Ondersteunt DD, E01 en AFF formaten.')">
+        <div class="tool-icon" style="background:rgba(74,127,255,.15)">💻</div>FTK Imager
+      </div>
+      <div class="tool-item" onclick="openToolModal('Autopsy','🔬','Open-source forensische analysesoftware. Versie 4.21.0.')">
+        <div class="tool-icon" style="background:rgba(34,197,94,.15)">🔬</div>Autopsy 4.21
+      </div>
+      <div class="tool-item" onclick="openToolModal('Magnet AXIOM','🧲','Geïntegreerde forensische workflowsuite. Versie 7.2.')">
+        <div class="tool-icon" style="background:rgba(168,85,247,.15)">🧲</div>Magnet AXIOM
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main" id="mainArea">
+
+  <!-- APPARATEN -->
+  <div class="page-view active" id="page-apparaten">
+    <div class="main-header">
+      <div>
+        <div class="mh-title">In Beslag Genomen Apparaten</div>
+        <div class="mh-sub" id="subLine">12 apparaten · Laatste update: 10:30</div>
+      </div>
+      <div class="mh-actions">
+        <button class="btn btn-outline" onclick="exportCSV()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Exporteer rapport
+        </button>
+        <button class="btn btn-primary" onclick="openAddDevice()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>+ Apparaat toevoegen
+        </button>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="searchInput" type="text" placeholder="Zoek op ID, naam, zaak..." oninput="filterDevices(this.value)"/>
+      </div>
+      <div class="filter-tabs">
+        <span class="ftab active-all" onclick="setFilter('all',this)">Alle (<span id="fc-all">12</span>)</span>
+        <span class="ftab" onclick="setFilter('bezig',this)">Actief (<span id="fc-bezig">3</span>)</span>
+        <span class="ftab" onclick="setFilter('wachtend',this)">Wacht (<span id="fc-wacht">2</span>)</span>
+        <span class="ftab" onclick="setFilter('voltooid',this)">Voltooid (<span id="fc-voltooid">5</span>)</span>
+        <span class="ftab" onclick="setFilter('geblokkeerd',this)">Geblokkeerd (<span id="fc-geblokkeerd">2</span>)</span>
+      </div>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+
+  <!-- ZAKEN -->
+  <div class="page-view" id="page-zaken">
+    <div class="main-header">
+      <div><div class="mh-title">Zaken</div><div class="mh-sub">Lopende en afgeronde onderzoeken</div></div>
+      <div class="mh-actions"><button class="btn btn-primary" onclick="openAddCase()">+ Zaak toevoegen</button></div>
+    </div>
+    <div class="cards-row" id="caseGrid"></div>
+  </div>
+
+  <!-- VERSLEUTELING -->
+  <div class="page-view" id="page-versleuteling">
+    <div class="main-header">
+      <div><div class="mh-title">Versleuteling</div><div class="mh-sub">Apparaten met PIN- of encryptiebeveiliging</div></div>
+      <div class="mh-actions">
+        <button class="btn btn-outline" onclick="showToast('GrayKey verbinding wordt opgezet...','')">🔑 GrayKey verbinden</button>
+        <button class="btn btn-amber" onclick="showToast('Brute-force aanval gestart op alle vergrendelde apparaten...','')">⚡ Batch unlock</button>
+      </div>
+    </div>
+    <div id="encGrid" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+
+  <!-- RAPPORTEN -->
+  <div class="page-view" id="page-rapporten">
+    <div class="main-header">
+      <div><div class="mh-title">Rapporten</div><div class="mh-sub">Forensische rapportage en exports</div></div>
+      <div class="mh-actions"><button class="btn btn-primary" onclick="openModalEl('reportModal')">+ Nieuw rapport</button></div>
+    </div>
+    <div class="cards-row" id="reportGrid"></div>
+  </div>
+
+  <!-- BEWIJS -->
+  <div class="page-view" id="page-bewijs">
+    <div class="main-header">
+      <div><div class="mh-title">Bewijsarchief</div><div class="mh-sub">Hash-geverifieerde forensische images</div></div>
+      <div class="mh-actions">
+        <button class="btn btn-outline" onclick="verifyAllHashes()">🔐 Verifieer alle hashes</button>
+        <button class="btn btn-primary" onclick="openModalEl('evidenceModal')">+ Bewijs toevoegen</button>
+      </div>
+    </div>
+    <div id="evidenceList" style="display:flex;flex-direction:column;gap:10px"></div>
+  </div>
+
+  <!-- VERDACHTEN -->
+  <div class="page-view" id="page-verdachten">
+    <div class="main-header">
+      <div><div class="mh-title">Verdachten</div><div class="mh-sub">Geregistreerde verdachten in deze zaak</div></div>
+      <div class="mh-actions"><button class="btn btn-primary" onclick="openAddSuspect()">+ Verdachte toevoegen</button></div>
+    </div>
+    <div class="cards-row" id="suspectGrid"></div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="detail-panel">
+  <div class="dp-header">Apparaat Details</div>
+  <div id="dpContent">
+    <div class="dp-empty">
+      <div class="dp-empty-icon">📱</div>
+      <div class="dp-empty-text">Selecteer een apparaat om details te bekijken</div>
+    </div>
+  </div>
+</div>
+</div><!-- /app-body -->
+
+<!-- DEVICE MODAL -->
+<div class="modal-overlay" id="deviceModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="deviceModalTitle">Apparaat toevoegen</div>
+      <button class="modal-close" onclick="closeModal('deviceModal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-col full"><label class="form-label">Apparaatnaam / Model</label><input class="form-input" id="nName" placeholder="bv. iPhone 15 Pro"/></div>
+      <div class="form-col"><label class="form-label">Verdachte</label><input class="form-input" id="nSuspect" placeholder="bv. A. Jager"/></div>
+      <div class="form-col"><label class="form-label">Onderzoeker</label><input class="form-input" id="nOfficer" placeholder="bv. R. Koopman"/></div>
+      <div class="form-col"><label class="form-label">OS</label><input class="form-input" id="nOs" placeholder="bv. iOS 17.4"/></div>
+      <div class="form-col"><label class="form-label">IMEI</label><input class="form-input" id="nImei" placeholder="bv. 356201230456789"/></div>
+      <div class="form-col"><label class="form-label">Status</label>
+        <select class="form-select" id="nStatus"><option value="wachtend">Wacht</option><option value="bezig">Actief</option><option value="voltooid">Voltooid</option><option value="geblokkeerd">Geblokkeerd</option></select>
+      </div>
+      <div class="form-col"><label class="form-label">In beslag datum</label><input class="form-input" id="nDate" type="date"/></div>
+      <div class="form-col"><label class="form-label">Prioriteit</label>
+        <select class="form-select" id="nPrio"><option>Kritiek</option><option selected>Hoog</option><option>Gemiddeld</option><option>Laag</option></select>
+      </div>
+      <div class="form-col full"><label class="form-label">Notities</label><textarea class="form-textarea" id="nNotes" placeholder="Aanvullende informatie..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('deviceModal')">Annuleren</button>
+      <button class="btn btn-primary" id="deviceSaveBtn" onclick="saveDevice()">Toevoegen</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS MODAL -->
+<div class="modal-overlay" id="statusModal">
+  <div class="modal" style="width:380px">
+    <div class="modal-head">
+      <div class="modal-title">Status wijzigen</div>
+      <button class="modal-close" onclick="closeModal('statusModal')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px" id="statusOptions"></div>
+    <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('statusModal')">Annuleren</button></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Weet je het zeker?</div>
+    <div class="confirm-text" id="confirmText">Deze actie kan niet ongedaan worden gemaakt.</div>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">Annuleren</button>
+      <button class="btn btn-danger" id="confirmBtn">Bevestigen</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOOL MODAL -->
+<div class="modal-overlay" id="toolModal">
+  <div class="modal" style="width:400px">
+    <div class="modal-head">
+      <div class="modal-title" id="toolModalTitle">Tool</div>
+      <button class="modal-close" onclick="closeModal('toolModal')">✕</button>
+    </div>
+    <div id="toolModalBody" style="color:var(--text2);font-size:13px;line-height:1.6;margin-bottom:16px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <span class="badge badge-green">✓ Verbonden</span>
+      <span class="badge badge-blue">Licentie geldig</span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('toolModal')">Sluiten</button>
+      <button class="btn btn-primary" onclick="launchTool()">▶ Starten</button>
+    </div>
+  </div>
+</div>
+
+<!-- CASE MODAL -->
+<div class="modal-overlay" id="caseModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="caseModalTitle">Zaak toevoegen</div>
+      <button class="modal-close" onclick="closeModal('caseModal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-col full"><label class="form-label">Naam zaak</label><input class="form-input" id="cName" placeholder="bv. Operatie Nightfall"/></div>
+      <div class="form-col"><label class="form-label">Zaaknummer</label><input class="form-input" id="cNumber" placeholder="bv. 2026-NL-0848"/></div>
+      <div class="form-col"><label class="form-label">Hoofdonderzoeker</label><input class="form-input" id="cOfficer" placeholder="bv. R. Koopman"/></div>
+      <div class="form-col"><label class="form-label">Status</label><select class="form-select" id="cStatus"><option>Lopend</option><option>Gesloten</option><option>In behandeling</option></select></div>
+      <div class="form-col full"><label class="form-label">Omschrijving</label><textarea class="form-textarea" id="cDesc" placeholder="Beschrijf de zaak..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('caseModal')">Annuleren</button>
+      <button class="btn btn-primary" onclick="saveCase()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUSPECT MODAL -->
+<div class="modal-overlay" id="suspectModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="suspectModalTitle">Verdachte toevoegen</div>
+      <button class="modal-close" onclick="closeModal('suspectModal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-col full"><label class="form-label">Volledige naam</label><input class="form-input" id="sName" placeholder="bv. A. Jager"/></div>
+      <div class="form-col"><label class="form-label">Alias</label><input class="form-input" id="sAlias" placeholder="bv. Schaap"/></div>
+      <div class="form-col"><label class="form-label">Status</label><select class="form-select" id="sStatus"><option>Aangehouden</option><option>Gezocht</option><option>Vrijgelaten</option><option>Onbekend</option></select></div>
+      <div class="form-col full"><label class="form-label">Notities</label><textarea class="form-textarea" id="sNotes" placeholder="Aanvullende informatie..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('suspectModal')">Annuleren</button>
+      <button class="btn btn-primary" onclick="saveSuspect()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- EVIDENCE MODAL -->
+<div class="modal-overlay" id="evidenceModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Bewijs toevoegen</div>
+      <button class="modal-close" onclick="closeModal('evidenceModal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-col"><label class="form-label">Bewijs-ID</label><input class="form-input" id="evId" placeholder="bv. EVD-006"/></div>
+      <div class="form-col"><label class="form-label">Gekoppeld apparaat</label><select class="form-select" id="evDevice"></select></div>
+      <div class="form-col"><label class="form-label">Type</label><select class="form-select" id="evType"><option>Volledige image (DD)</option><option>E01 (EnCase)</option><option>Logische extractie</option><option>Cloudextractie</option></select></div>
+      <div class="form-col"><label class="form-label">Bestandsgrootte</label><input class="form-input" id="evSize" placeholder="bv. 64 GB"/></div>
+      <div class="form-col full"><label class="form-label">SHA-256 Hash</label><input class="form-input" id="evHash" placeholder="64-karakter hash (optioneel)"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('evidenceModal')">Annuleren</button>
+      <button class="btn btn-primary" onclick="saveEvidence()">Opslaan</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT MODAL -->
+<div class="modal-overlay" id="reportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">Rapport aanmaken</div>
+      <button class="modal-close" onclick="closeModal('reportModal')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-col full"><label class="form-label">Rapporttitel</label><input class="form-input" id="rTitle" placeholder="bv. Tussenrapport extractie fase 1"/></div>
+      <div class="form-col"><label class="form-label">Type</label><select class="form-select" id="rType"><option>Tussenrapport</option><option>Eindrapport</option><option>Hash verificatie</option><option>Chain of custody</option></select></div>
+      <div class="form-col"><label class="form-label">Auteur</label><input class="form-input" id="rAuthor" value="R. Koopman"/></div>
+      <div class="form-col full"><label class="form-label">Samenvatting</label><textarea class="form-textarea" id="rSummary" placeholder="Korte beschrijving..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('reportModal')">Annuleren</button>
+      <button class="btn btn-primary" onclick="saveReport()">Genereren</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal" style="width:360px">
+    <div class="modal-head">
+      <div class="modal-title">Mijn profiel</div>
+      <button class="modal-close" onclick="closeModal('profileModal')">✕</button>
+    </div>
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;margin:0 auto 10px">RK</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text)">R. Koopman</div>
+      <div style="font-size:12px;color:var(--text3)">Senior Forensisch Rechercheur · Klasse A</div>
+      <div style="margin-top:8px"><span class="badge badge-blue">Zaak 2026-NL-0847</span></div>
+    </div>
+    <div style="background:var(--surface2);border-radius:8px;padding:14px;margin-bottom:20px">
+      <div class="kv-row"><span class="kv-key">Dienstnummer</span><span class="kv-val">KNP-F-2847</span></div>
+      <div class="kv-row"><span class="kv-key">Afdeling</span><span class="kv-val">Digitale Forensiek</span></div>
+      <div class="kv-row"><span class="kv-key">Sessie gestart</span><span class="kv-val" id="sessionStart">--:--</span></div>
+      <div class="kv-row"><span class="kv-key">Toegangsniveau</span><span class="kv-val" style="color:var(--green)">Klasse A – Volledig</span></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('profileModal')">Sluiten</button>
+      <button class="btn btn-danger btn-sm" onclick="confirmAction('Sessie beëindigen','Wil je uitloggen?','🔒',()=>{showToast('Sessie beëindigd','warn');closeModal('profileModal')})">Uitloggen</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+let editingDeviceId=null, editingCaseId=null, editingSuspectId=null, currentTool='';
+const sessionStartTime=new Date();
+
+let devices=[
+  {id:'BW-2026-0847-001',name:'iPhone 15 Pro',      status:'voltooid',    progress:100,suspect:'A. Jager (alias: "Schaap")',officer:'R. Koopman',    os:'iOS 17.4',    date:'27-02-2026',alert:false,imei:'356201230456789',prio:'Hoog',notes:''},
+  {id:'BW-2026-0847-002',name:'Samsung Galaxy S23',  status:'bezig',       progress:64, suspect:'B. Mulder',               officer:'M. van den Berg',os:'Android 14',  date:'01-03-2026',alert:true, imei:'352099001760481',prio:'Kritiek',notes:'Cloud backup gevonden'},
+  {id:'BW-2026-0847-003',name:'Google Pixel 8',      status:'bezig',       progress:38, suspect:'C. de Vries',             officer:'T. Jansen',     os:'Android 14',  date:'02-03-2026',alert:false,imei:'863741059412830',prio:'Hoog',notes:''},
+  {id:'BW-2026-0847-004',name:'iPhone 13',           status:'geblokkeerd', progress:5,  suspect:'D. Smit',                 officer:'L. Visser',     os:'iOS 16.7.5',  date:'28-02-2026',alert:true, imei:'354678021345612',prio:'Kritiek',notes:'6-cijferige PIN vereist'},
+  {id:'BW-2026-0847-005',name:'OnePlus 12',          status:'voltooid',    progress:100,suspect:'E. Bakker',               officer:'R. Koopman',    os:'Android 14',  date:'25-02-2026',alert:false,imei:'862011054319872',prio:'Gemiddeld',notes:''},
+  {id:'BW-2026-0847-006',name:'Burner Phone (Nokia)',status:'voltooid',    progress:100,suspect:'Onbekend',                officer:'M. van den Berg',os:'Feature Phone',date:'26-02-2026',alert:false,imei:'Onbekend',prio:'Gemiddeld',notes:'Prepaid sim gevonden'},
+  {id:'BW-2026-0847-007',name:'Xiaomi Redmi Note 11',status:'voltooid',    progress:100,suspect:'A. Jager',               officer:'T. Jansen',     os:'MIUI 13',     date:'27-02-2026',alert:false,imei:'864321098765410',prio:'Laag',notes:''},
+  {id:'BW-2026-0847-008',name:'Huawei P30',          status:'bezig',       progress:72, suspect:'F. Hendriks',            officer:'L. Visser',     os:'EMUI 11',     date:'03-03-2026',alert:false,imei:'868163021540295',prio:'Hoog',notes:''},
+  {id:'BW-2026-0847-009',name:'Motorola Edge 30',    status:'wachtend',    progress:0,  suspect:'G. Prins',               officer:'R. Koopman',    os:'Android 13',  date:'04-03-2026',alert:false,imei:'359874563210987',prio:'Laag',notes:''},
+  {id:'BW-2026-0847-010',name:'Nokia G21',           status:'wachtend',    progress:0,  suspect:'Onbekend',               officer:'T. Jansen',     os:'Android 12',  date:'04-03-2026',alert:false,imei:'Onbekend',prio:'Laag',notes:''},
+  {id:'BW-2026-0847-011',name:'iPhone 12 Mini',      status:'voltooid',    progress:100,suspect:'H. van Dam',            officer:'M. van den Berg',os:'iOS 16.6',    date:'02-03-2026',alert:false,imei:'356789012345678',prio:'Gemiddeld',notes:''},
+  {id:'BW-2026-0847-012',name:'Samsung Galaxy A53',  status:'geblokkeerd', progress:0,  suspect:'I. Kuiper',             officer:'L. Visser',     os:'Android 13',  date:'05-03-2026',alert:true, imei:'355678901234567',prio:'Kritiek',notes:'Samsung Knox actief'},
+];
+
+let cases=[
+  {id:'c1',name:'Operatie Silhouette',  number:'2026-NL-0847',officer:'R. Koopman',      status:'Lopend',         desc:'Grootschalig onderzoek naar digitale fraude en witwassen.',devices:12},
+  {id:'c2',name:'Operatie Nachtschade', number:'2026-NL-0831',officer:'T. Jansen',        status:'Lopend',         desc:'Cyberaanvallen op gemeentelijke infrastructuur.',devices:5},
+  {id:'c3',name:'Operatie Lazuur',      number:'2025-NL-4471',officer:'M. van den Berg',  status:'Gesloten',       desc:'Phishing campagne gericht op financiële instellingen.',devices:8},
+  {id:'c4',name:'Operatie Havik',       number:'2025-NL-4219',officer:'L. Visser',        status:'Gesloten',       desc:'Identiteitsfraude via sociale media.',devices:3},
+];
+
+let suspects=[
+  {id:'s1',name:'A. Jager',   alias:'"Schaap"',status:'Aangehouden',devices:2,notes:'Hoofdverdachte'},
+  {id:'s2',name:'B. Mulder',  alias:'—',       status:'Aangehouden',devices:1,notes:''},
+  {id:'s3',name:'C. de Vries',alias:'"CV90"',  status:'Aangehouden',devices:1,notes:''},
+  {id:'s4',name:'D. Smit',    alias:'—',       status:'Aangehouden',devices:1,notes:''},
+  {id:'s5',name:'E. Bakker',  alias:'"EB"',    status:'Aangehouden',devices:1,notes:''},
+  {id:'s6',name:'F. Hendriks',alias:'—',       status:'Gezocht',    devices:1,notes:'Voortvluchtig'},
+  {id:'s7',name:'G. Prins',   alias:'—',       status:'Vrijgelaten',devices:1,notes:'Voorwaardelijk vrijgelaten'},
+];
+
+let evidence=[
+  {id:'EVD-001',device:'BW-2026-0847-001',type:'Volledige image (DD)',size:'256 GB',hash:'a3f8c9d2e1b7f4a8c2d9e3b1f7a4c8d2e9b3f1a7c4d8e2b9f3a1c7d4e8b2f9a3',ok:true,date:'27-02-2026'},
+  {id:'EVD-002',device:'BW-2026-0847-005',type:'Logische extractie',  size:'18 GB', hash:'b4e9d1f3c8a7e2b9d4f1c3a8e7b2d9f4c1a3e8b7d2f9c4a1e3b8d7f2c9a4e1b3',ok:true,date:'25-02-2026'},
+  {id:'EVD-003',device:'BW-2026-0847-006',type:'Volledige image (DD)',size:'4 GB',  hash:'c5f1e8b3d9a4f2c1e7b8d3a9f4c2e1b7d8a3f9c5e2b1d4a8f7c3e9b5d2a1f8c4',ok:true,date:'26-02-2026'},
+  {id:'EVD-004',device:'BW-2026-0847-007',type:'E01 (EnCase)',        size:'64 GB', hash:'d6a2f9c4e1b8d3a7f2c9e4b1d8a3f7c2e9b4d1a8f3c6e2b9d4a1f8c3e7b2d9a6',ok:false,date:'27-02-2026'},
+  {id:'EVD-005',device:'BW-2026-0847-011',type:'Volledige image (DD)',size:'128 GB',hash:'e7b3a1f8c5d2e9b4a7f1c8d3e2b9a5f4c1e8b3d7a2f9c6e1b4d8a3f7c2e5b1d9',ok:true,date:'02-03-2026'},
+];
+
+let reports=[
+  {id:'r1',title:'Tussenrapport Fase 1',        type:'Tussenrapport',      author:'R. Koopman',      date:'01-03-2026',summary:'Eerste extracties voltooid voor 5 van 12 apparaten.'},
+  {id:'r2',title:'Hash Verificatie Batch 1',    type:'Hash verificatie',   author:'T. Jansen',       date:'03-03-2026',summary:'EVD-004 hash mismatch gedetecteerd. Herextractie aanbevolen.'},
+  {id:'r3',title:'Chain of Custody Rapport',    type:'Chain of custody',   author:'M. van den Berg', date:'05-03-2026',summary:'Volledig overzicht bewijsoverdracht van 12 apparaten.'},
+];
+
+// Maps
+const SL={voltooid:'Voltooid',bezig:'In Behandeling',wachtend:'Wacht',geblokkeerd:'Geblokkeerd'};
+const SP={voltooid:'sp-voltooid',bezig:'sp-bezig',wachtend:'sp-wachtend',geblokkeerd:'sp-geblokkeerd'};
+const CC={voltooid:'s-voltooid',bezig:'s-bezig',wachtend:'s-wachtend',geblokkeerd:'s-geblokkeerd'};
+const PF={voltooid:'pf-voltooid',bezig:'pf-bezig',wachtend:'pf-wachtend',geblokkeerd:'pf-geblokkeerd'};
+const PB={Kritiek:'badge-red',Hoog:'badge-amber',Gemiddeld:'badge-blue',Laag:'badge-gray'};
+const SuB={Aangehouden:'badge-red',Gezocht:'badge-amber',Vrijgelaten:'badge-gray',Onbekend:'badge-gray'};
+const CaB={Lopend:'badge-green',Gesloten:'badge-gray','In behandeling':'badge-blue'};
+const TB={Tussenrapport:'badge-blue','Hash verificatie':'badge-amber','Chain of custody':'badge-purple',Eindrapport:'badge-green'};
+
+let currentFilter='all', searchQ='', selectedId=null;
+
+// ===== NAVIGATION =====
+function navTo(page,el){
+  document.querySelectorAll('.page-view').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  el.classList.add('active');
+  const renders={zaken:renderCases,versleuteling:renderEncryption,rapporten:renderReports,bewijs:renderEvidence,verdachten:renderSuspects};
+  if(renders[page]) renders[page]();
+}
+
+function navToFilter(f){
+  navTo('apparaten',document.querySelector('[data-page="apparaten"]'));
+  const tabs=document.querySelectorAll('.ftab');
+  const idx={all:0,bezig:1,wachtend:2,voltooid:3,geblokkeerd:4};
+  const cls={all:'active-all',bezig:'active-act',wachtend:'active-wacht',voltooid:'active-done',geblokkeerd:'active-block'};
+  tabs.forEach(t=>t.className='ftab');
+  if(tabs[idx[f]]) tabs[idx[f]].classList.add(cls[f]);
+  currentFilter=f; renderCards();
+}
+
+// ===== DEVICE CARDS =====
+function renderCards(){
+  const icon=d=>(d.name.toLowerCase().includes('nokia')||d.name.toLowerCase().includes('burner'))?'📟':'📱';
+  let data=[...devices];
+  if(currentFilter!=='all') data=data.filter(d=>d.status===currentFilter);
+  if(searchQ){const q=searchQ.toLowerCase();data=data.filter(d=>d.name.toLowerCase().includes(q)||d.id.toLowerCase().includes(q)||d.suspect.toLowerCase().includes(q)||d.officer.toLowerCase().includes(q));}
+  document.getElementById('cardGrid').innerHTML=data.length===0
+    ?'<div style="grid-column:1/-1;text-align:center;padding:48px;color:var(--text3)">Geen apparaten gevonden</div>'
+    :data.map(d=>`
+    <div class="device-card ${CC[d.status]}${selectedId===d.id?' selected':''}" onclick="selectDevice('${d.id}')">
+      <div class="card-top">
+        <div class="card-icon">${icon(d)}${d.alert?'<div class="alert-dot">!</div>':''}</div>
+        <div class="status-pill ${SP[d.status]}"><div class="sp-dot"></div>${SL[d.status]}</div>
+      </div>
+      <div class="card-name">${d.name}</div>
+      <div class="card-id">${d.id}</div>
+      <div class="cprogress-label"><span>VOORTGANG</span><span>${d.progress}%</span></div>
+      <div class="progress-track"><div class="progress-fill ${PF[d.status]}" style="width:${d.progress}%"></div></div>
+      <div class="card-meta">
+        <div><span class="meta-key">Verdachte</span><span class="meta-val">${d.suspect}</span></div>
+        <div><span class="meta-key">Onderzoeker</span><span class="meta-val">${d.officer}</span></div>
+        <div><span class="meta-key">OS</span><span class="meta-val">${d.os}</span></div>
+        <div><span class="meta-key">In Beslag</span><span class="meta-val">${d.date}</span></div>
+      </div>
+    </div>`).join('');
+  updateCounts();
+}
+
+// ===== DETAIL PANEL =====
+function selectDevice(id){
+  selectedId=id; renderCards();
+  const d=devices.find(x=>x.id===id); if(!d) return;
+  const icon=(d.name.toLowerCase().includes('nokia')||d.name.toLowerCase().includes('burner'))?'📟':'📱';
+  const evs=evidence.filter(e=>e.device===d.id);
+  document.getElementById('dpContent').innerHTML=`
+    <div class="dp-content">
+      <div class="dp-device-header">
+        <div class="dp-icon">${icon}</div>
+        <div>
+          <div class="dp-name">${d.name}</div>
+          <div class="dp-id">${d.id}</div>
+          <div class="status-pill ${SP[d.status]}" style="display:inline-flex"><div class="sp-dot"></div>${SL[d.status]}</div>
+        </div>
+      </div>
+      <div class="dp-section">
+        <div class="dp-section-title">Voortgang extractie</div>
+        <div class="dp-prog-header"><span>Extractie</span><span>${d.progress}%</span></div>
+        <div class="progress-track"><div class="progress-fill ${PF[d.status]}" style="width:${d.progress}%"></div></div>
+      </div>
+      <div class="dp-section">
+        <div class="dp-section-title">Apparaatinfo</div>
+        <div class="dp-row"><span class="dp-row-key">OS</span><span class="dp-row-val">${d.os}</span></div>
+        <div class="dp-row"><span class="dp-row-key">IMEI</span><span class="dp-row-val" style="font-size:10px">${d.imei}</span></div>
+        <div class="dp-row"><span class="dp-row-key">In beslag</span><span class="dp-row-val">${d.date}</span></div>
+        <div class="dp-row"><span class="dp-row-key">Prioriteit</span><span class="dp-row-val"><span class="badge ${PB[d.prio]}">${d.prio}</span></span></div>
+        ${d.notes?`<div class="dp-row" style="flex-direction:column;gap:2px"><span class="dp-row-key">Notities</span><span style="font-size:11px;color:var(--text3);line-height:1.4">${d.notes}</span></div>`:''}
+      </div>
+      <div class="dp-section">
+        <div class="dp-section-title">Zaakinfo</div>
+        <div class="dp-row"><span class="dp-row-key">Verdachte</span><span class="dp-row-val">${d.suspect}</span></div>
+        <div class="dp-row"><span class="dp-row-key">Onderzoeker</span><span class="dp-row-val">${d.officer}</span></div>
+        <div class="dp-row"><span class="dp-row-key">Zaak</span><span class="dp-row-val">2026-NL-0847</span></div>
+      </div>
+      ${evs.length?`<div class="dp-section"><div class="dp-section-title">Bewijs (${evs.length})</div>
+        ${evs.map(e=>`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:11px">
+          <div style="display:flex;justify-content:space-between"><span style="font-weight:600;color:var(--text)">${e.id}</span><span style="color:${e.ok?'var(--green)':'var(--red)'}">${e.ok?'✓ Geldig':'✕ Mismatch'}</span></div>
+          <div style="color:var(--text3);margin-top:2px">${e.type} · ${e.size}</div></div>`).join('')}</div>`:''}
+      <div class="dp-section">
+        <div class="dp-section-title">Activiteit</div>
+        <div class="dp-timeline">
+          <div class="tl-item"><div class="tl-time">${d.date} 09:00</div><div class="tl-event">Apparaat in beslag genomen</div></div>
+          <div class="tl-item"><div class="tl-time">${d.date} 10:15</div><div class="tl-event">Intake voltooid – ${d.officer}</div></div>
+          ${d.progress>0?`<div class="tl-item"><div class="tl-time">${d.date} 11:00</div><div class="tl-event">Extractie gestart via Cellebrite UFED</div></div>`:''}
+          ${d.progress===100?`<div class="tl-item"><div class="tl-time">${d.date} 16:30</div><div class="tl-event">Extractie voltooid – hash geverifieerd</div></div>`:''}
+          ${d.status==='geblokkeerd'?`<div class="tl-item"><div class="tl-time">${d.date} 11:30</div><div class="tl-event">⚠ Pincode vereist – apparaat geblokkeerd</div></div>`:''}
+        </div>
+      </div>
+      <div class="dp-actions">
+        <button class="dp-btn dp-btn-primary" onclick="openStatusModal('${d.id}')">⇄ Status wijzigen</button>
+        <button class="dp-btn dp-btn-secondary" onclick="openEditDevice('${d.id}')">✏ Bewerken</button>
+        <button class="dp-btn dp-btn-secondary" onclick="generateDeviceReport('${d.id}')">📄 Rapport genereren</button>
+        <button class="dp-btn dp-btn-danger" onclick="confirmDeleteDevice('${d.id}')">🗑 Verwijderen</button>
+      </div>
+    </div>`;
+}
+
+// ===== STATUS MODAL =====
+function openStatusModal(id){
+  const d=devices.find(x=>x.id===id);
+  const opts=[{v:'wachtend',icon:'⏳',label:'Wacht',desc:'In de wachtrij'},{v:'bezig',icon:'🔄',label:'In Behandeling',desc:'Extractie actief'},{v:'voltooid',icon:'✅',label:'Voltooid',desc:'Succesvol afgerond'},{v:'geblokkeerd',icon:'🔒',label:'Geblokkeerd',desc:'Pincode vereist'}];
+  document.getElementById('statusOptions').innerHTML=opts.map(s=>`
+    <div onclick="setStatus('${id}','${s.v}')" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;border:1px solid ${d.status===s.v?'var(--blue)':'var(--border)'};background:${d.status===s.v?'rgba(74,127,255,.1)':'var(--surface2)'};cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor='${d.status===s.v?'var(--blue)':'var(--border)'}'">
+      <span style="font-size:20px">${s.icon}</span>
+      <div><div style="font-size:13px;font-weight:600;color:var(--text)">${s.label}${d.status===s.v?' <span style=\'color:var(--blue);font-size:10px\'> ← Huidig</span>':''}</div><div style="font-size:11px;color:var(--text3)">${s.desc}</div></div>
+    </div>`).join('');
+  openModalEl('statusModal');
+}
+
+function setStatus(id,status){
+  const d=devices.find(x=>x.id===id); if(!d) return;
+  d.status=status;
+  if(status==='voltooid') d.progress=100;
+  if(status==='bezig'&&d.progress===100) d.progress=60;
+  if(status==='wachtend') d.progress=0;
+  d.alert=(status==='geblokkeerd');
+  renderCards(); selectDevice(id); closeModal('statusModal');
+  showToast(`${d.name} → ${SL[status]}`,'success');
+}
+
+// ===== ADD / EDIT DEVICE =====
+function openAddDevice(){
+  editingDeviceId=null;
+  document.getElementById('deviceModalTitle').textContent='Apparaat toevoegen';
+  document.getElementById('deviceSaveBtn').textContent='Toevoegen';
+  ['nName','nSuspect','nOfficer','nOs','nImei','nNotes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('nStatus').value='wachtend';
+  document.getElementById('nPrio').value='Hoog';
+  document.getElementById('nDate').value=new Date().toISOString().slice(0,10);
+  openModalEl('deviceModal');
+}
+
+function openEditDevice(id){
+  const d=devices.find(x=>x.id===id); if(!d) return;
+  editingDeviceId=id;
+  document.getElementById('deviceModalTitle').textContent='Apparaat bewerken';
+  document.getElementById('deviceSaveBtn').textContent='Opslaan';
+  document.getElementById('nName').value=d.name;
+  document.getElementById('nSuspect').value=d.suspect;
+  document.getElementById('nOfficer').value=d.officer;
+  document.getElementById('nOs').value=d.os;
+  document.getElementById('nImei').value=d.imei;
+  document.getElementById('nNotes').value=d.notes||'';
+  document.getElementById('nStatus').value=d.status;
+  document.getElementById('nPrio').value=d.prio||'Hoog';
+  openModalEl('deviceModal');
+}
+
+function saveDevice(){
+  const name=document.getElementById('nName').value.trim();
+  if(!name){showToast('Naam is verplicht','warn');return;}
+  if(editingDeviceId){
+    const d=devices.find(x=>x.id===editingDeviceId);
+    d.name=name; d.suspect=document.getElementById('nSuspect').value||'Onbekend';
+    d.officer=document.getElementById('nOfficer').value||'R. Koopman';
+    d.os=document.getElementById('nOs').value||'Onbekend';
+    d.imei=document.getElementById('nImei').value||'Onbekend';
+    d.notes=document.getElementById('nNotes').value;
+    d.status=document.getElementById('nStatus').value;
+    d.prio=document.getElementById('nPrio').value;
+    renderCards(); selectDevice(editingDeviceId); showToast(`${name} bijgewerkt`,'success');
+  } else {
+    const raw=document.getElementById('nDate').value;
+    const dt=raw?new Date(raw):new Date();
+    const ds=dt.toLocaleDateString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'-');
+    const num=String(devices.length+1).padStart(3,'0');
+    devices.push({id:`BW-2026-0847-0${num}`,name,status:document.getElementById('nStatus').value,progress:0,
+      suspect:document.getElementById('nSuspect').value||'Onbekend',officer:document.getElementById('nOfficer').value||'R. Koopman',
+      os:document.getElementById('nOs').value||'Onbekend',date:ds,alert:false,
+      imei:document.getElementById('nImei').value||'Onbekend',prio:document.getElementById('nPrio').value,
+      notes:document.getElementById('nNotes').value});
+    renderCards(); showToast(`${name} toegevoegd`,'success');
+  }
+  closeModal('deviceModal');
+}
+
+function confirmDeleteDevice(id){
+  const d=devices.find(x=>x.id===id);
+  confirmAction(`Verwijder ${d.name}`,'Dit apparaat wordt permanent verwijderd.','🗑️',()=>{
+    devices=devices.filter(x=>x.id!==id);
+    if(selectedId===id){selectedId=null;document.getElementById('dpContent').innerHTML='<div class="dp-empty"><div class="dp-empty-icon">📱</div><div class="dp-empty-text">Selecteer een apparaat</div></div>';}
+    renderCards(); showToast(`${d.name} verwijderd`,'warn');
+  });
+}
+
+function generateDeviceReport(id){
+  const d=devices.find(x=>x.id===id);
+  reports.unshift({id:'r'+Date.now(),title:`Rapport ${d.name}`,type:'Tussenrapport',author:'R. Koopman',date:new Date().toLocaleDateString('nl-NL'),summary:`Automatisch gegenereerd rapport voor ${d.name}. Status: ${SL[d.status]}. Voortgang: ${d.progress}%.`});
+  showToast(`Rapport aangemaakt voor ${d.name}`,'success');
+}
+
+// ===== FILTER =====
+function setFilter(val,el){
+  currentFilter=val;
+  document.querySelectorAll('.ftab').forEach(t=>t.className='ftab');
+  const cls={all:'active-all',bezig:'active-act',wachtend:'active-wacht',voltooid:'active-done',geblokkeerd:'active-block'};
+  el.classList.add(cls[val]); renderCards();
+}
+function filterDevices(q){searchQ=q;renderCards();}
+
+// ===== COUNTS =====
+function updateCounts(){
+  const tot=devices.length,act=devices.filter(d=>d.status==='bezig').length,
+    vol=devices.filter(d=>d.status==='voltooid').length,geb=devices.filter(d=>d.status==='geblokkeerd').length,
+    wac=devices.filter(d=>d.status==='wachtend').length;
+  document.getElementById('st-total').textContent=tot;
+  document.getElementById('st-actief').textContent=act;
+  document.getElementById('st-voltooid').textContent=vol;
+  document.getElementById('st-geblokkeerd').textContent=geb;
+  document.getElementById('nav-count').textContent=tot;
+  document.getElementById('fc-all').textContent=tot;
+  document.getElementById('fc-bezig').textContent=act;
+  document.getElementById('fc-wacht').textContent=wac;
+  document.getElementById('fc-voltooid').textContent=vol;
+  document.getElementById('fc-geblokkeerd').textContent=geb;
+  document.getElementById('enc-badge').textContent=geb;
+  document.getElementById('subLine').textContent=`${tot} apparaten · Laatste update: ${new Date().toTimeString().slice(0,5)}`;
+}
+
+// ===== CASES =====
+function renderCases(){
+  document.getElementById('caseGrid').innerHTML=cases.map(c=>`
+    <div class="info-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <h3>${c.name}</h3><span class="badge ${CaB[c.status]||'badge-gray'}">${c.status}</span>
+      </div>
+      <div style="font-family:'Courier New',monospace;font-size:11px;color:var(--text3);margin-bottom:6px">${c.number}</div>
+      <p>${c.desc}</p>
+      <div class="card-footer-row">
+        <div style="font-size:11px;color:var(--text3)">📱 ${c.devices} · 👤 ${c.officer}</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-xs" onclick="openEditCase('${c.id}')">✏</button>
+          <button class="btn btn-danger btn-xs" onclick="confirmDeleteCase('${c.id}')">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openAddCase(){editingCaseId=null;document.getElementById('caseModalTitle').textContent='Zaak toevoegen';['cName','cNumber','cOfficer','cDesc'].forEach(i=>document.getElementById(i).value='');openModalEl('caseModal');}
+function openEditCase(id){
+  const c=cases.find(x=>x.id===id); editingCaseId=id;
+  document.getElementById('caseModalTitle').textContent='Zaak bewerken';
+  document.getElementById('cName').value=c.name; document.getElementById('cNumber').value=c.number;
+  document.getElementById('cOfficer').value=c.officer; document.getElementById('cStatus').value=c.status;
+  document.getElementById('cDesc').value=c.desc; openModalEl('caseModal');
+}
+function saveCase(){
+  const name=document.getElementById('cName').value.trim();
+  if(!name){showToast('Naam is verplicht','warn');return;}
+  if(editingCaseId){
+    const c=cases.find(x=>x.id===editingCaseId);
+    c.name=name;c.number=document.getElementById('cNumber').value;c.officer=document.getElementById('cOfficer').value;c.status=document.getElementById('cStatus').value;c.desc=document.getElementById('cDesc').value;
+  } else {
+    cases.push({id:'c'+Date.now(),name,number:document.getElementById('cNumber').value,officer:document.getElementById('cOfficer').value,status:document.getElementById('cStatus').value,desc:document.getElementById('cDesc').value,devices:0});
+  }
+  renderCases(); closeModal('caseModal'); showToast(editingCaseId?'Zaak bijgewerkt':'Zaak toegevoegd','success');
+}
+function confirmDeleteCase(id){const c=cases.find(x=>x.id===id);confirmAction('Zaak verwijderen',`"${c.name}" wordt verwijderd.`,'📁',()=>{cases=cases.filter(x=>x.id!==id);renderCases();showToast('Zaak verwijderd','warn');});}
+
+// ===== ENCRYPTION =====
+function renderEncryption(){
+  const enc=devices.filter(d=>d.status==='geblokkeerd');
+  document.getElementById('encGrid').innerHTML=enc.length===0
+    ?'<div style="text-align:center;padding:48px;color:var(--text3)">✓ Geen vergrendelde apparaten</div>'
+    :enc.map(d=>`
+    <div class="enc-card">
+      <div class="enc-icon">🔒</div>
+      <div class="enc-body">
+        <div class="enc-title">${d.name}</div>
+        <div class="enc-sub">${d.id} · Verdachte: ${d.suspect} · Onderzoeker: ${d.officer}</div>
+        ${d.notes?`<div style="font-size:12px;color:var(--amber);margin-bottom:8px">⚠ ${d.notes}</div>`:''}
+        <div class="enc-actions">
+          <button class="btn btn-sm btn-amber" onclick="showToast('GrayKey gestart voor ${d.name.replace(/'/g,"\\'")}...','')">🔑 GrayKey</button>
+          <button class="btn btn-sm btn-outline" onclick="showToast('Cellebrite gestart...','')">📲 Cellebrite</button>
+          <button class="btn btn-sm btn-success" onclick="setStatus('${d.id}','bezig');renderEncryption()">✓ Ontgrendeld</button>
+          <button class="btn btn-sm btn-outline" onclick="selectDevice('${d.id}');navToFilter('geblokkeerd')">→ Details</button>
+        </div>
+      </div>
+      <span class="badge badge-red">Geblokkeerd</span>
+    </div>`).join('');
+}
+
+// ===== REPORTS =====
+function renderReports(){
+  document.getElementById('reportGrid').innerHTML=reports.map(r=>`
+    <div class="report-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+        <div style="font-size:14px;font-weight:700;color:var(--text)">${r.title}</div>
+        <span class="badge ${TB[r.type]||'badge-gray'}">${r.type}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">📅 ${r.date} · ✍ ${r.author}</div>
+      <p style="font-size:12px;color:var(--text3);line-height:1.5">${r.summary}</p>
+      <div style="display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <button class="btn btn-outline btn-xs" onclick="downloadReport('${r.id}')">⬇ Download</button>
+        <button class="btn btn-outline btn-xs" onclick="shareReport('${r.id}')">↗ Delen</button>
+        <button class="btn btn-danger btn-xs" onclick="confirmDeleteReport('${r.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function downloadReport(id){const r=reports.find(x=>x.id===id);showToast(`"${r.title}" gedownload als PDF`);}
+function shareReport(id){const r=reports.find(x=>x.id===id);showToast(`Deellink aangemaakt voor "${r.title}"`);}
+function confirmDeleteReport(id){const r=reports.find(x=>x.id===id);confirmAction('Rapport verwijderen',`"${r.title}" wordt verwijderd.`,'📊',()=>{reports=reports.filter(x=>x.id!==id);renderReports();showToast('Rapport verwijderd','warn');});}
+function saveReport(){
+  const title=document.getElementById('rTitle').value.trim();
+  if(!title){showToast('Titel is verplicht','warn');return;}
+  reports.unshift({id:'r'+Date.now(),title,type:document.getElementById('rType').value,author:document.getElementById('rAuthor').value,date:new Date().toLocaleDateString('nl-NL'),summary:document.getElementById('rSummary').value||'Geen samenvatting.'});
+  renderReports(); closeModal('reportModal'); showToast(`Rapport "${title}" aangemaakt`,'success');
+}
+
+// ===== EVIDENCE =====
+function renderEvidence(){
+  const sel=document.getElementById('evDevice');
+  sel.innerHTML=devices.map(d=>`<option value="${d.id}">${d.id} – ${d.name}</option>`).join('');
+  document.getElementById('evidenceList').innerHTML=evidence.map(e=>{
+    const dev=devices.find(x=>x.id===e.device);
+    return `<div class="ev-card">
+      <div class="ev-icon">${e.ok?'✅':'⚠️'}</div>
+      <div style="flex:1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div style="font-size:14px;font-weight:700;color:var(--text)">${e.id} <span style="font-size:12px;font-weight:400;color:var(--text3)">— ${e.type}</span></div>
+          <span class="badge ${e.ok?'badge-green':'badge-red'}">${e.ok?'✓ Geldig':'✕ Mismatch'}</span>
+        </div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Apparaat: ${e.device}${dev?' ('+dev.name+')':''} · ${e.size} · ${e.date}</div>
+        <div style="font-family:'Courier New',monospace;font-size:10px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.hash}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+        <button class="btn btn-outline btn-xs" onclick="verifyHash('${e.id}')">🔐 Verifieer</button>
+        <button class="btn btn-danger btn-xs" onclick="confirmDeleteEvidence('${e.id}')">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function saveEvidence(){
+  const id=document.getElementById('evId').value.trim();
+  if(!id){showToast('ID is verplicht','warn');return;}
+  evidence.push({id,device:document.getElementById('evDevice').value,type:document.getElementById('evType').value,size:document.getElementById('evSize').value||'?',hash:document.getElementById('evHash').value||'[nog niet berekend]',ok:false,date:new Date().toLocaleDateString('nl-NL')});
+  renderEvidence(); closeModal('evidenceModal'); showToast(`Bewijs ${id} toegevoegd`,'success');
+}
+function verifyHash(id){
+  const e=evidence.find(x=>x.id===id);
+  showToast(`Hash verificatie gestart voor ${id}...`);
+  setTimeout(()=>{e.ok=!e.ok;renderEvidence();showToast(e.ok?`${id}: hash geverifieerd ✓`:`${id}: mismatch gedetecteerd!`,e.ok?'success':'error');},1500);
+}
+function verifyAllHashes(){
+  showToast('Alle hashes worden geverifieerd...');
+  setTimeout(()=>{const bad=evidence.filter(e=>!e.ok).length;renderEvidence();showToast(bad?`${bad} mismatch(es) gevonden!`:'Alle hashes geldig ✓',bad?'warn':'success');},2000);
+}
+function confirmDeleteEvidence(id){confirmAction('Bewijs verwijderen',`${id} wordt permanent verwijderd.`,'🗂️',()=>{evidence=evidence.filter(x=>x.id!==id);renderEvidence();showToast('Bewijs verwijderd','warn');});}
+
+// ===== SUSPECTS =====
+function renderSuspects(){
+  const av=['😐','😤','😑','🧑','👤','🕵️','😠'];
+  document.getElementById('suspectGrid').innerHTML=suspects.map((s,i)=>`
+    <div class="suspect-card">
+      <div class="suspect-avatar">${av[i%av.length]}</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px">${s.name}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Alias: ${s.alias}</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <span class="badge ${SuB[s.status]||'badge-gray'}">${s.status}</span>
+        <span class="badge badge-gray">📱 ${s.devices}</span>
+      </div>
+      ${s.notes?`<div style="font-size:11px;color:var(--text3);margin-bottom:8px">${s.notes}</div>`:''}
+      <div style="display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+        <button class="btn btn-outline btn-xs" onclick="openEditSuspect('${s.id}')">✏ Bewerken</button>
+        <button class="btn btn-outline btn-xs" onclick="filterBySuspect('${s.name.split(' ')[0]}')">📱 Apparaten</button>
+        <button class="btn btn-danger btn-xs" onclick="confirmDeleteSuspect('${s.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterBySuspect(name){navToFilter('all');document.getElementById('searchInput').value=name;filterDevices(name);}
+function openAddSuspect(){editingSuspectId=null;document.getElementById('suspectModalTitle').textContent='Verdachte toevoegen';['sName','sAlias','sNotes'].forEach(i=>document.getElementById(i).value='');openModalEl('suspectModal');}
+function openEditSuspect(id){
+  const s=suspects.find(x=>x.id===id); editingSuspectId=id;
+  document.getElementById('suspectModalTitle').textContent='Verdachte bewerken';
+  document.getElementById('sName').value=s.name;
+  document.getElementById('sAlias').value=s.alias.replace(/"/g,'');
+  document.getElementById('sStatus').value=s.status;
+  document.getElementById('sNotes').value=s.notes||'';
+  openModalEl('suspectModal');
+}
+function saveSuspect(){
+  const name=document.getElementById('sName').value.trim();
+  if(!name){showToast('Naam is verplicht','warn');return;}
+  if(editingSuspectId){
+    const s=suspects.find(x=>x.id===editingSuspectId);
+    s.name=name;s.alias='"'+document.getElementById('sAlias').value+'"';s.status=document.getElementById('sStatus').value;s.notes=document.getElementById('sNotes').value;
+  } else {
+    suspects.push({id:'s'+Date.now(),name,alias:'"'+document.getElementById('sAlias').value+'"',status:document.getElementById('sStatus').value,devices:0,notes:document.getElementById('sNotes').value});
+  }
+  renderSuspects(); closeModal('suspectModal'); showToast(editingSuspectId?'Verdachte bijgewerkt':'Verdachte toegevoegd','success');
+}
+function confirmDeleteSuspect(id){const s=suspects.find(x=>x.id===id);confirmAction('Verdachte verwijderen',s.name+' wordt verwijderd.','👤',()=>{suspects=suspects.filter(x=>x.id!==id);renderSuspects();showToast('Verdachte verwijderd','warn');});}
+
+// ===== TOOL MODAL =====
+function openToolModal(name,icon,desc){currentTool=name;document.getElementById('toolModalTitle').textContent=icon+' '+name;document.getElementById('toolModalBody').textContent=desc;openModalEl('toolModal');}
+function launchTool(){showToast(currentTool+' wordt gestart...','');closeModal('toolModal');}
+
+// ===== PROFILE =====
+function openProfileModal(){document.getElementById('sessionStart').textContent=sessionStartTime.toTimeString().slice(0,5);openModalEl('profileModal');}
+
+// ===== EXPORT =====
+function exportCSV(){
+  showToast('CSV rapport wordt gegenereerd...');
+  setTimeout(()=>{
+    const rows=[['ID','Naam','Status','Voortgang','Verdachte','Onderzoeker','OS','Datum'],...devices.map(d=>[d.id,d.name,SL[d.status],d.progress+'%',d.suspect,d.officer,d.os,d.date])];
+    const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='forensics-rapport.csv';a.click();
+    showToast('Rapport gedownload ✓','success');
+  },600);
+}
+
+// ===== MODAL HELPERS =====
+function openModalEl(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function confirmAction(title,text,icon,cb){
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmText').textContent=text;
+  document.getElementById('confirmIcon').textContent=icon;
+  document.getElementById('confirmBtn').onclick=()=>{cb();closeModal('confirmModal');};
+  openModalEl('confirmModal');
+}
+document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+
+// ===== CHART =====
+function buildChart(){
+  const now=new Date().getHours()*60+new Date().getMinutes();
+  document.getElementById('chartBars').innerHTML=Array.from({length:24},(_,i)=>{
+    const t=(i/24)*1440;const a=t<=now;
+    return `<div class="chart-bar${a?' active':''}" style="height:${a?Math.floor(8+Math.random()*42):3}%"></div>`;
+  }).join('');
+}
+
+// ===== TOAST =====
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(type?' '+type:'');t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ===== CLOCK =====
+setInterval(()=>document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8),1000);
+document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8);
+
+// ===== INIT =====
+buildChart();
+renderCards();
+</script>
+</body>
+</html>
